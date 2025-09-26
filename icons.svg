@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- آیکون اسپینر -->
+  <symbol id="spinner" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" opacity="0.25"/>
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"
+            stroke-linecap="round"
+            stroke-dasharray="31.4 31.4"
+            stroke-dashoffset="0"/>
+  </symbol>
+
+  <symbol 
+  id="folder"
+  fill="none"
+  viewBox="0 0 24 24"
+  stroke="currentColor"
+  >
+  <path
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    d="M9 17v-6h6v6m2 4H7a2 2 0 01-2-2V7a2 
+      2 0 012-2h5l2 2h5a2 2 0 012 2v10a2 
+      2 0 01-2 2z"
+  />
+  </symbol>
+
+  <!-- آیکون سورت بالا -->
+  <symbol id="sort-asc" viewBox="0 0 24 24">
+    <path d="M7 14l5-5 5 5H7z" fill="currentColor"/>
+  </symbol>
+
+  <!-- آیکون سورت پایین -->
+  <symbol id="sort-desc" viewBox="0 0 24 24">
+    <path d="M7 10l5 5 5-5H7z" fill="currentColor"/>
+  </symbol>
+
+  <symbol id="reset" viewBox="0 0 24 24">
+    <path d="M12 5V2L8 6l4 4V7c3.3 0 6 2.7 6 6a6 6 0 01-10.4 4.2l-1.4 1.4A8 8 0 0020 13c0-4.4-3.6-8-8-8z" fill="currentColor"/>
+  </symbol>
+</svg>
