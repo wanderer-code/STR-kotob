@@ -9,6 +9,8 @@ const TAB_GIDS = [
   { owner: "احمدرضا", gid: "1016162242" },
   { owner: "محمدمهدی", gid: "1646005731" },
   { owner: "صدرا", gid: "641864856" },
+  { owner: "مجید", gid: "327516789" },
+  { owner: "محمد", gid: "687745994" },
 ];
 
 export async function loadAllTabs() {
