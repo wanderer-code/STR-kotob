@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Backup of old, never-deployed local changes (kept out of the repo)
+_archive/
+
+# Cover images prepared for Google Drive (not part of the site)
+final_covers/
+covers_for_drive/

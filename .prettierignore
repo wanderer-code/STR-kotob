@@ -1,0 +1,4 @@
+dist/
+node_modules/
+_archive/
+package-lock.json

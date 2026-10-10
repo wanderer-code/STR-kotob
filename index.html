@@ -1,208 +1,550 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>STR Kotob</title>
-    <!-- Tailwind CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- AlpineJS -->
-    <script type="module" src="./js/app.js"></script>
-    <script src="https://unpkg.com/alpinejs" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>هم‌کتاب — قفسهٔ مشترک کتاب‌های دوستان</title>
+    <meta
+      name="description"
+      content="کتاب‌های دوستان را جستجو کن، ببین هر کتاب در قفسهٔ کیست و از صاحبش امانت بگیر."
+    />
+    <meta name="theme-color" content="#f7f8f5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="هم‌کتاب — قفسهٔ مشترک کتاب‌های دوستان" />
+    <meta
+      property="og:description"
+      content="کتاب‌های دوستان را جستجو کن و ببین هر کتاب در قفسهٔ کیست."
+    />
+    <link rel="preconnect" href="https://docs.google.com" crossorigin />
+    <script type="module" src="/src/main.js"></script>
   </head>
 
-  <body class="bg-gray-50 p-6 font-sans">
-    <h1 class="text-center text-2xl font-semibold py-8">هم کتاب</h1>
-    <div x-data="libraryApp" x-init="init" class="max-w-5xl mx-auto space-y-4">
-      <!-- Search + Dropdown -->
-      <div class="flex space-x-2 space-x-reverse items-center mb-4">
-        <!-- Dropdown -->
-        <select
-          x-model="activeTab"
-          class="border rounded p-2 px-4 bg-white shadow-sm"
-        >
-          <template x-for="tab in tabs" :key="tab">
-            <option x-text="tab"></option>
-          </template>
-        </select>
+  <body>
+    <a
+      href="#results"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+      >پرش به فهرست کتاب‌ها</a
+    >
 
-        <!-- Search -->
-        <input
-          type="text"
-          x-model="search"
-          placeholder="جستجو..."
-          class="flex-1 border rounded p-2 shadow-sm"
-        />
-      </div>
-
-      <template x-if="loading">
-        <div class="flex justify-center items-center p-12">
-          <svg class="w-12 h-12 text-blue-600 animate-spin">
-            <use href="icons.svg#spinner"></use>
-          </svg>
-        </div>
-      </template>
-
-      <template x-if="!loading && filteredBooks.length === 0">
+    <div x-data="libraryApp" class="flex min-h-dvh flex-col">
+      <!-- ───────────── Header ───────────── -->
+      <header class="border-b border-line bg-surface">
         <div
-          class="flex flex-col items-center justify-center p-8 bg-white rounded-lg shadow-md border"
+          class="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-4 sm:px-8"
         >
-          <!-- <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-12 h-12 text-gray-400 mb-3"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M9 17v-6h6v6m2 4H7a2 2 0 01-2-2V7a2 
-               2 0 012-2h5l2 2h5a2 2 0 012 2v10a2 
-               2 0 01-2 2z"
-            />
-          </svg> -->
-          <svg class="w-12 h-12 text-gray-400 mb-3">
-            <use
-              :href="sortAsc ? 'icons.svg#folder' : 'icons.svg#sort-desc'"
-            ></use>
-          </svg>
-          <p class="text-gray-600 font-medium">هیچ کتابی یافت نشد</p>
-          <p class="text-gray-400 text-sm">
-            نتایج جستجو یا فیلتر شما خالی است.
-          </p>
-          <button
-            @click="resetFilters"
-            class="my-4 px-4 py-2 bg-blue-400 text-white rounded-lg shadow hover:bg-blue-700 transition"
-          >
-            <svg class="w-6 h-6">
-              <use href="icons.svg#reset"></use>
-            </svg>
-          </button>
+          <a href="./" class="flex items-center gap-3 rounded-lg" aria-label="هم‌کتاب — صفحهٔ اصلی">
+            <span class="flex size-10 items-center justify-center rounded-[10px] bg-accent">
+              <svg
+                class="size-[22px]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1z" />
+                <path d="M8 4h3v16H8" />
+                <path d="M14.5 5.2l2.9-.8 3.6 13.6-2.9.8z" />
+              </svg>
+            </span>
+            <span class="flex flex-col">
+              <span class="font-display text-[22px] leading-tight font-bold">هم‌کتاب</span>
+              <span class="text-xs text-muted">کتابخانهٔ مشترک دوستان</span>
+            </span>
+          </a>
+          <p class="hidden text-[13px] text-muted sm:block" x-show="status === 'ready'" x-cloak x-text="stats"></p>
         </div>
-      </template>
+      </header>
 
-      <!-- Table -->
-      <template x-if="!loading && filteredBooks.length > 0">
-        <div class="overflow-x-auto">
-          <table class="w-full rounded-lg overflow-hidden shadow-sm">
-            <thead>
-              <tr class="bg-stone-200 text-right">
-                <th class="p-2 cursor-pointer" @click="changeSort('Title')">
-                  <span>عنوان</span>
-                  <svg
-                    class="inline w-6 h-6 text-gray-600"
-                    x-show="sortKey==='Title'"
-                  >
-                    <use
-                      :href="sortAsc ? 'icons.svg#sort-asc' : 'icons.svg#sort-desc'"
-                    ></use>
-                  </svg>
-                </th>
-                <th class="p-2 cursor-pointer" @click="changeSort('Author')">
-                  <span>نویسنده</span>
-                  <svg
-                    class="inline w-6 h-6 text-gray-600"
-                    x-show="sortKey==='Author'"
-                  >
-                    <use
-                      :href="sortAsc ? 'icons.svg#sort-asc' : 'icons.svg#sort-desc'"
-                    ></use>
-                  </svg>
-                </th>
-                <th class="p-2 cursor-pointer" @click="changeSort('Year')">
-                  <span>سال</span>
-                  <svg
-                    class="inline w-6 h-6 text-gray-600"
-                    x-show="sortKey==='Year'"
-                  >
-                    <use
-                      :href="sortAsc ? 'icons.svg#sort-asc' : 'icons.svg#sort-desc'"
-                    ></use>
-                  </svg>
-                </th>
-                <th
-                  class="p-2 cursor-pointer"
-                  @click="changeSort('Publication')"
+      <main id="main" class="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-6 px-4 pt-8 pb-16 sm:gap-8 sm:px-8 sm:pt-12">
+        <!-- ───────────── Intro ───────────── -->
+        <section class="flex flex-col gap-3">
+          <h1 class="font-display text-[clamp(1.85rem,4.4vw,3.25rem)] leading-[1.35] font-bold text-balance">
+            قفسهٔ مشترک کتاب‌های ما
+          </h1>
+          <p class="max-w-[38rem] text-base leading-8 text-pretty text-ink-soft sm:text-[17px]">
+            کتاب مورد نظرت را جستجو کن، ببین در قفسهٔ کیست و از صاحبش امانت بگیر.
+          </p>
+        </section>
+
+        <noscript>
+          <p class="rounded-2xl border border-line bg-surface p-6">
+            برای دیدن فهرست کتاب‌ها، جاوااسکریپت مرورگر را فعال کنید.
+          </p>
+        </noscript>
+
+        <!-- ───────────── Toolbar (sticky) ───────────── -->
+        <section
+          aria-label="جستجو و فیلتر"
+          class="sticky top-0 z-10 -mx-4 flex flex-col gap-4 bg-ground/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8"
+        >
+          <div
+            class="flex h-14 items-center gap-3 rounded-2xl border-[1.5px] border-line-strong bg-white px-4 transition focus-within:border-ink focus-within:shadow-[0_0_0_4px_rgb(30_91_74/0.12)] sm:h-[60px] sm:px-5"
+          >
+            <svg class="size-[22px] shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" />
+            </svg>
+            <label for="search" class="sr-only">جستجو در کتاب‌ها</label>
+            <input
+              id="search"
+              x-ref="search"
+              type="search"
+              x-model.debounce.200ms="q"
+              @keydown.escape="q && clearSearch()"
+              placeholder="عنوان، نویسنده، ناشر یا سال…"
+              enterkeyhint="search"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="100"
+              class="h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint focus-visible:outline-none sm:text-[17px] [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            <button
+              type="button"
+              x-show="q"
+              x-cloak
+              @click="clearSearch()"
+              aria-label="پاک کردن جستجو"
+              class="-ms-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-ground"
+            >
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="group"
+              aria-label="قفسه‌ها"
+              class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+            >
+              <template x-for="shelf in shelves" :key="shelf.key">
+                <button
+                  type="button"
+                  @click="setOwner(shelf.key)"
+                  :aria-pressed="(owner === shelf.key).toString()"
+                  class="flex h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] ps-2 pe-3.5 text-sm font-medium transition-colors"
+                  :class="owner === shelf.key
+                    ? 'border-ink bg-ink text-white'
+                    : shelf.count === 0 && shelf.key
+                      ? 'border-dashed border-line-strong bg-transparent text-muted hover:border-ink'
+                      : 'border-line-strong bg-white text-ink hover:border-ink'"
                 >
-                  <span>انتشارات</span>
-                  <svg
-                    class="inline w-6 h-6 text-gray-600"
-                    x-show="sortKey==='Publication'"
-                  >
-                    <use
-                      :href="sortAsc ? 'icons.svg#sort-asc' : 'icons.svg#sort-desc'"
-                    ></use>
-                  </svg>
-                </th>
-                <th class="p-2 cursor-pointer" @click="changeSort('Owner')">
-                  <span>مالک</span>
-                  <svg
-                    class="inline w-6 h-6 text-gray-600"
-                    x-show="sortKey==='Owner'"
-                  >
-                    <use
-                      :href="sortAsc ? 'icons.svg#sort-asc' : 'icons.svg#sort-desc'"
-                    ></use>
-                  </svg>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-              <template
-                x-for="book in paginatedBooks"
-                :key="book.Title + book.Owner"
-              >
-                <tr
-                  class="even:bg-neutral-50 odd:bg-gray-100 hover:bg-gray-200"
-                >
-                  <td class="p-2" x-text="book.Title || '-'"></td>
-                  <td class="p-2" x-text="book.Author || '-'"></td>
-                  <td class="p-2" x-text="book.Year || '-'"></td>
-                  <td class="p-2" x-text="book.Publication || '-'"></td>
-                  <td class="p-2" x-text="book.Owner || '-'"></td>
-                </tr>
+                  <span
+                    class="flex size-7 items-center justify-center rounded-full text-[13px] font-bold text-white"
+                    :style="{ backgroundColor: shelf.tone }"
+                    aria-hidden="true"
+                    x-text="shelf.initial"
+                  ></span>
+                  <span x-text="shelf.label"></span>
+                  <span
+                    class="rounded-full px-2 py-0.5 text-xs"
+                    :class="owner === shelf.key ? 'bg-white/15' : 'bg-ground'"
+                    x-text="shelf.count === 0 && shelf.key ? 'خالی' : fa(shelf.count)"
+                  ></span>
+                </button>
               </template>
-            </tbody>
-          </table>
-
-          <div class="flex items-center justify-between mt-3">
-            <div>
-              <label class="text-sm text-gray-600">تعداد ردیف:</label>
-              <select
-                x-model.number="rowsPerPage"
-                class="ml-2 border rounded p-1"
-              >
-                <option value="5">۵</option>
-                <option value="10">۱۰</option>
-                <option value="20">۲۰</option>
-                <option value="50">۵۰</option>
-              </select>
             </div>
-            <div class="flex items-center space-x-2 space-x-reverse">
-              <button
-                @click="if(currentPage>1) currentPage--"
-                class="px-3 py-1 border rounded bg-white shadow-sm disabled:opacity-50"
-                :disabled="currentPage===1"
-              >
-                قبلی
-              </button>
-              <span class="text-sm text-gray-600"
-                >صفحه <span x-text="currentPage"></span> از
-                <span x-text="totalPages"></span
-              ></span>
-              <button
-                @click="if(currentPage < totalPages) currentPage++"
-                class="px-3 py-1 border rounded bg-white shadow-sm disabled:opacity-50"
-                :disabled="currentPage===totalPages"
-              >
-                بعدی
-              </button>
+
+            <div class="flex items-center gap-2.5">
+              <div role="group" aria-label="نوع نمایش" class="flex gap-0.5 rounded-xl border-[1.5px] border-line-strong bg-white p-[3px]">
+                <button
+                  type="button"
+                  @click="view = 'list'"
+                  :aria-pressed="(view === 'list').toString()"
+                  aria-label="نمای فهرست"
+                  class="flex h-10 w-10 items-center justify-center rounded-[9px] transition-colors"
+                  :class="view === 'list' ? 'bg-ink text-white' : 'text-ink hover:bg-ground'"
+                >
+                  <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M9 6h11M9 12h11M9 18h11" />
+                    <circle cx="4.5" cy="6" r="1" />
+                    <circle cx="4.5" cy="12" r="1" />
+                    <circle cx="4.5" cy="18" r="1" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  @click="view = 'grid'"
+                  :aria-pressed="(view === 'grid').toString()"
+                  aria-label="نمای جلدها"
+                  class="flex h-10 w-10 items-center justify-center rounded-[9px] transition-colors"
+                  :class="view === 'grid' ? 'bg-ink text-white' : 'text-ink hover:bg-ground'"
+                >
+                  <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="4" y="4" width="6.5" height="7" rx="1.2" />
+                    <rect x="13.5" y="4" width="6.5" height="7" rx="1.2" />
+                    <rect x="4" y="13" width="6.5" height="7" rx="1.2" />
+                    <rect x="13.5" y="13" width="6.5" height="7" rx="1.2" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
+        </section>
+
+        <!-- ───────────── Results ───────────── -->
+        <section id="results" tabindex="-1" aria-labelledby="results-title" class="flex flex-col gap-5 outline-none">
+          <div class="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+            <h2 id="results-title" class="text-lg font-bold" aria-live="polite" x-text="status === 'ready' ? resultTitle : 'کتاب‌ها'">کتاب‌ها</h2>
+            <span class="shrink-0 text-[13px] text-muted" x-text="status === 'ready' ? progressText : ''"></span>
+          </div>
+
+          <!-- Loading -->
+          <div x-show="status === 'loading'" role="status" class="flex flex-col gap-3">
+            <span class="sr-only">در حال دریافت فهرست کتاب‌ها…</span>
+            <template x-for="n in 6" :key="n">
+              <div class="flex animate-pulse items-center gap-3 rounded-xl bg-white/70 p-3 motion-reduce:animate-none" aria-hidden="true">
+                <div class="h-[54px] w-[38px] rounded bg-line"></div>
+                <div class="flex flex-1 flex-col gap-2">
+                  <div class="h-3.5 w-1/2 rounded bg-line"></div>
+                  <div class="h-3 w-1/4 rounded bg-line"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Error -->
+          <div
+            x-show="status === 'error'"
+            x-cloak
+            role="alert"
+            class="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-line-strong bg-surface px-4 py-16 text-center"
+          >
+            <p class="text-lg font-bold">دریافت فهرست کتاب‌ها ممکن نشد</p>
+            <p class="max-w-md leading-8 text-muted">اتصال اینترنت را بررسی کن و دوباره تلاش کن.</p>
+            <button
+              type="button"
+              @click="refresh()"
+              :disabled="refreshing"
+              class="h-11 rounded-xl bg-ink px-6 font-medium text-white disabled:opacity-60"
+              x-text="refreshing ? 'در حال تلاش…' : 'تلاش دوباره'"
+            ></button>
+          </div>
+
+          <!-- Ready -->
+          <template x-if="status === 'ready'">
+            <div class="flex flex-col gap-5">
+              <p
+                x-show="failedOwners.length"
+                role="status"
+                class="rounded-xl border border-line-strong bg-surface px-4 py-3 text-sm leading-7 text-ink-soft"
+                x-text="`فهرست قفسهٔ ${failedOwners.join('، ')} به‌روز نشد؛ آخرین نسخهٔ ذخیره‌شده نمایش داده می‌شود.`"
+              ></p>
+
+              <!-- Empty -->
+              <template x-if="emptyState">
+                <div class="flex flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-line-strong bg-surface px-4 py-16 text-center">
+                  <svg class="size-11 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1z" />
+                    <path d="M8 4h3v16H8" />
+                    <path d="M14.5 5.2l2.9-.8 3.6 13.6-2.9.8z" />
+                  </svg>
+                  <p class="text-lg font-bold" x-text="emptyState.title"></p>
+                  <p class="max-w-md leading-8 text-muted" x-text="emptyState.text"></p>
+                  <button type="button" @click="resetFilters()" class="h-11 rounded-xl bg-ink px-6 font-medium text-white">
+                    نمایش همهٔ کتاب‌ها
+                  </button>
+                </div>
+              </template>
+
+              <!-- Sort chips: the cover grid and the phone list have no column headers -->
+              <div
+                x-show="results.length"
+                role="group"
+                aria-label="مرتب‌سازی"
+                class="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+                :class="view === 'list' ? 'md:hidden' : ''"
+              >
+                <span class="shrink-0 text-[13px] text-muted">مرتب‌سازی:</span>
+                <template x-for="col in columns" :key="col.key">
+                  <button
+                    type="button"
+                    @click="toggleSort(col.key)"
+                    :aria-label="sortLabel(col)"
+                    class="group flex h-10 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] ps-3.5 pe-2.5 text-sm font-medium transition-colors"
+                    :class="sortDir(col.key) ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink hover:border-ink'"
+                  >
+                    <span x-text="col.label"></span>
+                    <svg class="size-3.5 shrink-0" viewBox="0 0 12 16" aria-hidden="true">
+                        <path d="M6 1.5 10.5 6.5h-9z" fill="currentColor" :class="sortDir(col.key) === 'asc' ? 'opacity-100' : sortDir(col.key) ? 'opacity-0' : 'opacity-30 group-hover:opacity-60'" />
+                        <path d="M6 14.5 1.5 9.5h9z" fill="currentColor" :class="sortDir(col.key) === 'desc' ? 'opacity-100' : sortDir(col.key) ? 'opacity-0' : 'opacity-30 group-hover:opacity-60'" />
+                      </svg>
+                  </button>
+                </template>
+              </div>
+
+              <!-- List view: a real table; on phones each row becomes a card -->
+              <template x-if="view === 'list' && results.length">
+                <div class="overflow-hidden rounded-2xl border border-line bg-white">
+                  <table class="block w-full border-collapse text-right md:table md:table-fixed">
+                    <caption class="sr-only">فهرست کتاب‌ها. برای مرتب‌سازی روی عنوان ستون‌ها کلیک کنید.</caption>
+                    <thead class="hidden border-b border-line bg-surface md:table-header-group">
+                      <tr>
+                        <template x-for="col in columns" :key="col.key">
+                          <th
+                            scope="col"
+                            :aria-sort="ariaSort(col.key)"
+                            class="px-3 text-[13px] font-bold first:ps-6 last:pe-6"
+                            :class="col.width"
+                          >
+                            <button
+                              type="button"
+                              @click="toggleSort(col.key)"
+                              :aria-label="sortLabel(col)"
+                              class="group -mx-2 flex h-12 items-center gap-1.5 rounded-lg px-2 transition-colors hover:text-ink"
+                              :class="sortDir(col.key) ? 'text-ink' : 'text-ink-soft'"
+                            >
+                              <span x-text="col.label"></span>
+                              <svg class="size-3.5 shrink-0" viewBox="0 0 12 16" aria-hidden="true">
+                        <path d="M6 1.5 10.5 6.5h-9z" fill="currentColor" :class="sortDir(col.key) === 'asc' ? 'opacity-100' : sortDir(col.key) ? 'opacity-0' : 'opacity-30 group-hover:opacity-60'" />
+                        <path d="M6 14.5 1.5 9.5h9z" fill="currentColor" :class="sortDir(col.key) === 'desc' ? 'opacity-100' : sortDir(col.key) ? 'opacity-0' : 'opacity-30 group-hover:opacity-60'" />
+                      </svg>
+                            </button>
+                          </th>
+                        </template>
+                      </tr>
+                    </thead>
+                    <tbody class="block md:table-row-group">
+                      <template x-for="(book, i) in visibleBooks" :key="book.id">
+                        <tr
+                          class="relative flex items-center gap-3 border-b border-[#e6eae5] px-4 py-3 transition-colors last:border-b-0 hover:bg-surface has-[:focus-visible]:bg-surface has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-focus md:table-row md:p-0"
+                        >
+                          <td class="min-w-0 flex-1 md:py-2.5 md:ps-6 md:pe-3">
+                            <div class="flex min-w-0 items-center gap-3">
+                              <span
+                                class="book-cover book-cover--thin h-[54px] w-[38px] shrink-0 rounded-l-md rounded-r-[2px] md:h-[46px] md:w-8"
+                                :style="{ backgroundColor: book.coverColor }"
+                                aria-hidden="true"
+                              >
+                                <template x-if="book.coverUrl">
+                                  <img
+                                    :src="book.coverUrl"
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerpolicy="no-referrer"
+                                    class="absolute inset-0 z-20 size-full object-cover"
+                                    @error="$el.remove()"
+                                  />
+                                </template>
+                              </span>
+                              <div class="flex min-w-0 flex-col gap-0.5">
+                                <div class="flex min-w-0 items-center gap-2">
+                                  <!-- The button's ::after stretches over the whole row, so any click opens the book. -->
+                                  <button
+                                    type="button"
+                                    :data-index="i"
+                                    @click="open(book)"
+                                    class="truncate text-right font-display text-[15.5px] font-bold after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                                    x-text="book.title"
+                                  ></button>
+                                  <span
+                                    x-show="book.copies > 1"
+                                    class="shrink-0 rounded-full bg-ground px-2 py-0.5 text-[11px] font-bold"
+                                    x-text="`${fa(book.copies)} نسخه`"
+                                  ></span>
+                                </div>
+                                <span x-show="book.subtitle" class="truncate text-[12.5px] text-muted" x-text="book.subtitle"></span>
+                                <span class="truncate text-[13px] md:hidden" :class="book.author ? 'text-ink-soft' : 'text-faint'" x-text="book.author || 'نویسنده نامشخص'"></span>
+                                <span class="flex items-center gap-1.5 text-xs text-muted md:hidden">
+                                  <span class="size-2 rounded-full" :style="{ backgroundColor: toneOf(book.owner) }" aria-hidden="true"></span>
+                                  <span x-text="book.owner"></span>
+                                  <span aria-hidden="true">·</span>
+                                  <span class="truncate" x-text="metaLine(book)"></span>
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="hidden truncate px-3 py-2.5 md:table-cell" :class="book.author ? '' : 'text-faint'" x-text="book.author || 'نامشخص'"></td>
+                          <td class="hidden px-3 py-2.5 text-ink-soft md:table-cell" x-text="book.year ? fa(book.year) : '—'"></td>
+                          <td class="hidden truncate px-3 py-2.5 md:table-cell" :class="book.publisher ? '' : 'text-faint'" x-text="book.publisher || 'نامشخص'"></td>
+                          <td class="hidden py-2.5 ps-3 pe-6 md:table-cell">
+                            <span class="flex items-center gap-2">
+                              <span
+                                class="flex size-[22px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                                :style="{ backgroundColor: toneOf(book.owner) }"
+                                aria-hidden="true"
+                                x-text="book.owner.charAt(0)"
+                              ></span>
+                              <span class="truncate" x-text="book.owner"></span>
+                            </span>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+              </template>
+
+              <!-- Grid view -->
+              <template x-if="view === 'grid' && results.length">
+                <ul role="list" class="grid grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))] gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(172px,1fr))] sm:gap-y-9">
+                  <template x-for="(book, i) in visibleBooks" :key="book.id">
+                    <li>
+                      <button
+                        type="button"
+                        :data-index="i"
+                        @click="open(book)"
+                        :aria-label="`${book.title}، ${book.author || 'نویسنده نامشخص'}، قفسهٔ ${book.owner}`"
+                        class="group flex w-full flex-col gap-3 rounded-xl text-right"
+                      >
+                        <span
+                          class="book-cover flex aspect-[3/4.3] w-full flex-col justify-between ps-6 pe-4 pt-[18px] pb-4 shadow-[0_8px_18px_-12px_rgb(20_36_32/0.6)] transition duration-200 group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_30px_-14px_rgb(20_36_32/0.55)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+                          :style="{ backgroundColor: book.coverColor }"
+                        >
+                          <template x-if="book.coverUrl">
+                            <img
+                              :src="book.coverUrl"
+                              :alt="`جلد کتاب ${book.title}`"
+                              loading="lazy"
+                              decoding="async"
+                              referrerpolicy="no-referrer"
+                              class="absolute inset-0 z-20 size-full object-cover"
+                              @error="$el.remove()"
+                            />
+                          </template>
+                          <span class="relative z-10 line-clamp-5 font-display text-[17px] leading-[1.65] font-bold" x-text="book.title"></span>
+                          <span class="relative z-10 flex flex-col gap-1">
+                            <span class="h-[1.5px] w-6 bg-white/55"></span>
+                            <span class="text-[12.5px] text-white/90" x-text="book.author || 'نویسنده نامشخص'"></span>
+                          </span>
+                          <span
+                            x-show="book.copies > 1"
+                            class="absolute top-2.5 left-2.5 z-30 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-ink"
+                            x-text="`${fa(book.copies)} نسخه`"
+                          ></span>
+                        </span>
+                        <span class="flex flex-col gap-1.5 px-0.5">
+                          <span class="flex items-center gap-2 text-sm font-medium">
+                            <span
+                              class="flex size-[22px] items-center justify-center rounded-full text-[11px] font-bold text-white"
+                              :style="{ backgroundColor: toneOf(book.owner) }"
+                              x-text="book.owner.charAt(0)"
+                            ></span>
+                            <span x-text="book.owner"></span>
+                          </span>
+                          <span class="text-[13px] text-muted" x-text="metaLine(book)"></span>
+                        </span>
+                      </button>
+                    </li>
+                  </template>
+                </ul>
+              </template>
+
+              <div x-show="remaining > 0" class="flex justify-center pt-3">
+                <button
+                  type="button"
+                  @click="loadMore()"
+                  class="h-[52px] rounded-2xl border-[1.5px] border-ink bg-white px-8 text-[15px] font-bold text-ink transition-colors hover:bg-ink hover:text-white"
+                  x-text="`نمایش ${fa(Math.min(remaining, pageSize))} کتاب دیگر`"
+                ></button>
+              </div>
+            </div>
+          </template>
+        </section>
+      </main>
+
+      <!-- ───────────── Footer ───────────── -->
+      <footer class="border-t border-line">
+        <div class="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-6 text-[13px] text-muted sm:px-8">
+          <span>هم‌کتاب · STR Kotob</span>
+          <template x-if="contactUrl">
+            <a :href="contactUrl" target="_blank" rel="noopener noreferrer" class="text-accent underline-offset-4 hover:underline">
+              کتاب‌هایت را اضافه کن
+            </a>
+          </template>
         </div>
-      </template>
+      </footer>
+
+      <!-- ───────────── Book details ───────────── -->
+      <dialog
+        x-ref="dialog"
+        class="book-dialog"
+        aria-labelledby="book-title"
+        @close="onDialogClosed()"
+        @click="$event.target === $el && close()"
+      >
+        <template x-if="selected">
+          <div class="flex flex-col gap-6 px-5 pt-3 pb-7 sm:p-7">
+            <span class="mx-auto h-[5px] w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true"></span>
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] text-muted">جزئیات کتاب</span>
+              <button
+                type="button"
+                @click="close()"
+                aria-label="بستن"
+                class="flex size-11 items-center justify-center rounded-full bg-ground hover:bg-line"
+              >
+                <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-end gap-5">
+              <span
+                class="book-cover aspect-[3/4.3] w-24 shrink-0 shadow-[0_14px_26px_-14px_rgb(20_36_32/0.7)] sm:w-[132px]"
+                :style="{ backgroundColor: selected.coverColor }"
+              >
+                <template x-if="selected.coverUrl">
+                  <img
+                    :src="selected.coverUrl"
+                    :alt="`جلد کتاب ${selected.title}`"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    class="absolute inset-0 z-20 size-full object-cover"
+                    @error="$el.remove()"
+                  />
+                </template>
+              </span>
+              <div class="flex min-w-0 flex-col gap-2">
+                <h2 id="book-title" class="font-display text-xl leading-relaxed font-bold text-balance sm:text-2xl" x-text="selected.title"></h2>
+                <p x-show="selected.subtitle" class="text-sm leading-7 text-muted" x-text="selected.subtitle"></p>
+                <p class="text-[15px]" :class="selected.author ? 'text-ink-soft' : 'text-faint'" x-text="selected.author || 'نویسنده نامشخص'"></p>
+              </div>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+              <template x-for="item in details(selected)" :key="item.label">
+                <div class="flex min-w-0 flex-col gap-1 bg-white px-4 py-3.5 [&:last-child:nth-child(odd)]:col-span-2">
+                  <dt class="text-xs text-muted" x-text="item.label"></dt>
+                  <dd class="text-[15px] font-medium break-words" :dir="item.ltr ? 'ltr' : null" :class="item.ltr ? 'text-right' : ''" x-text="item.value"></dd>
+                </div>
+              </template>
+            </dl>
+
+            <div class="flex flex-col gap-2.5">
+              <template x-if="borrowUrl(selected)">
+                <a
+                  :href="borrowUrl(selected)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex h-[52px] items-center justify-center rounded-2xl bg-accent text-base font-bold text-white hover:bg-accent-strong"
+                  x-text="`درخواست امانت از ${selected.owner}`"
+                ></a>
+              </template>
+              <p
+                x-show="!borrowUrl(selected)"
+                class="rounded-2xl bg-ground px-4 py-3 text-sm leading-7 text-ink-soft"
+                x-text="`برای امانت گرفتن این کتاب با ${selected.owner} هماهنگ کن.`"
+              ></p>
+              <button
+                type="button"
+                x-show="selected.author"
+                @click="searchAuthor(selected.author)"
+                class="h-12 rounded-2xl border-[1.5px] border-line-strong bg-white text-[15px] font-medium hover:border-ink"
+                x-text="`کتاب‌های دیگرِ ${selected.author}`"
+              ></button>
+            </div>
+          </div>
+        </template>
+      </dialog>
     </div>
   </body>
 </html>
